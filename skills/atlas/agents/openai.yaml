@@ -1,0 +1,5 @@
+interface:
+  display_name: "Atlas"
+  short_description: "Layered architecture documentation: overview, package READMEs, module architecture, capability contracts"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Atlas",
+    "description": "Layered architecture documentation rules: system overview, package READMEs, module architecture, and capability contracts, with bootstrap and drift checks."
+  }
+}

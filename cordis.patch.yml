@@ -1,0 +1,4 @@
+- insert:
+    - id: atlas
+      name: '@suwuee/atlas'
+      config: {}

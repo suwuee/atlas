@@ -1,0 +1,24 @@
+{
+  "name": "suwuee",
+  "owner": {
+    "name": "suwuee",
+    "url": "https://github.com/suwuee"
+  },
+  "description": "suwuee 的可安装 Claude Code 技能集：工程规则技能库。",
+  "plugins": [
+    {
+      "name": "atlas",
+      "source": "./",
+      "description": "Atlas 层级架构文档体系：系统总览、包 README、模块架构、能力合同四层，细节层层递进；含从零搭建、更新纪律与漂移核对。",
+      "category": "engineering",
+      "keywords": [
+        "atlas",
+        "architecture",
+        "documentation",
+        "layered",
+        "adr",
+        "engineering"
+      ]
+    }
+  ]
+}
