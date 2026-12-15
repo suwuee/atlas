@@ -9,7 +9,9 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse as parseYaml } from 'yaml'
 import { checkMarkdownLinks } from './markdown-links.mjs'
-import { assertReleaseHistory, checkListing, checkLocalHistory, readMarketplace, readReleaseSource } from './release-source.mjs'
+import {
+  assertReleaseHistory, checkListing, checkLocalHistory, gitShaPattern, readMarketplace, readReleaseSource, zeroShaPattern,
+} from './release-source.mjs'
 import { checkRegistration, guides, instructionDigest, skillPath } from './skill-contract.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -45,8 +47,8 @@ function checkMarketplace(manifest) {
       assert.equal(version.engines?.dsh, manifest.engines?.dsh, 'marketplace/index.json engines.dsh must match package.json')
     }
     assert.equal(version.source?.type, 'git', 'marketplace/index.json source must be git')
-    assert.match(version.source?.commit ?? '', /^[0-9a-f]{40}$/, 'marketplace/index.json commit must be 40 lowercase hex digits')
-    assert.ok(!/^0{40}$/.test(version.source.commit), 'marketplace/index.json commit must not be the 0 placeholder')
+    assert.match(version.source?.commit ?? '', gitShaPattern, 'marketplace/index.json commit must be 40 or 64 lowercase hex digits')
+    assert.ok(!zeroShaPattern.test(version.source.commit), 'marketplace/index.json commit must not be the 0 placeholder')
     assert.match(version.source?.url ?? '', /^https:\/\//, 'marketplace/index.json source url must be https')
     assert.equal(
       version.source.url.replace(/\.git$/, ''),

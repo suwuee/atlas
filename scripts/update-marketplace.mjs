@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { assertReleaseHistory, readMarketplace, readReleaseSource } from './release-source.mjs'
 
-assert.equal(process.argv.length, 3, 'usage: node scripts/update-marketplace.mjs <40-hex-release-sha>')
+assert.equal(process.argv.length, 3, 'usage: node scripts/update-marketplace.mjs <40-or-64-hex-release-sha>')
 const root = fileURLToPath(new URL('..', import.meta.url))
 const commit = process.argv[2]
 const { manifest, publishTimestamp, en, zh, history } = readReleaseSource(root, commit)

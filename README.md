@@ -44,7 +44,7 @@ The DSH adapter uses Node built-ins and the host's `skills` service. Development
 | Skill | `atlas` creates and updates documentation on request. Preserve unrelated edits and effective requirements. Drift checks and reviews are read-only by default. | Compare [the workflow](skills/atlas/SKILL.md) with the resulting files. Check affected claims, links, and unchanged files on a repeat run. |
 | DSH registration | `inject` includes `skills`. Each `apply(ctx)` calls `ctx.skills.register` once and returns its disposer. The definition supplies `name`, `description`, optional `whenToUse`, `source: 'bundled'`, the Markdown body, and a directory `resourceBase` rooted at the packaged skill. | `checkRegistration` in `scripts/skill-contract.mjs` loads the public package entry and checks the result using a mock registry. |
 | Package | `main` and `exports["."]` select the same adapter. `files` includes the root patch, adapter, locales, icon, skill, both READMEs, and license. The npm manifest, lockfile, and Claude plugin agree on the version. | `scripts/check-pack.mjs` checks the extracted archive and compares it with source metadata. |
-| DSH marketplace | Format `1` maps each version to a single, nonzero, 40-character lowercase Git SHA at the package's HTTPS repository. The latest entry carries the release version, DSH range, commit timestamp in Unix seconds, and localized metadata. | `scripts/update-marketplace.mjs` rejects attempts to move an indexed version to another SHA. `scripts/check-pack.mjs --release` verifies the indexed commit and its archive. |
+| DSH marketplace | Format `1` maps each version to a single, nonzero, 40- or 64-character lowercase Git SHA (SHA-1 or SHA-256) at the package's HTTPS repository. The latest entry carries the release version, DSH range, commit timestamp in Unix seconds, and localized metadata. | `scripts/update-marketplace.mjs` rejects attempts to move an indexed version to another SHA. `scripts/check-pack.mjs --release` verifies the indexed commit and its archive. |
 
 Keep `name`, `description`, and optional `whenToUse` as nonempty, single-line YAML strings. Use plain text or matching quotes without escape sequences. Separate a trailing comment with whitespace. Quote values that include a literal space followed by `#`. The smoke and package checks compare the registered strings with parsed YAML and enforce a description length of 41–1024 characters.
 
@@ -92,7 +92,7 @@ Keep Atlas at `0.1.0` throughout evaluation and for the first release. Record ch
 Before release, verify that `package.json`, `package-lock.json`, and `.claude-plugin/plugin.json` agree on the version. Include all required files in the source commit, including `marketplace/index.json` with an empty `plugins` array for the first release. Verify a clean checkout, then push the source to `main`. Pass its full SHA to the index generator.
 
 ```
-node scripts/update-marketplace.mjs <40-hex-release-sha>
+node scripts/update-marketplace.mjs <40-or-64-hex-release-sha>
 node scripts/check-pack.mjs --release
 ```
 
