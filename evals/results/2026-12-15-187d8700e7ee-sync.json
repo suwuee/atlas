@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-15",
+  "instructionsSha256": "187d8700e7eedfef9c1c87b4b359c5a3c65249273278c95f0fc75e0d663060ad",
+  "environment": "Windows, Node.js v22.17.0",
+  "model": "Codex 默认模型及默认推理设置，每个步骤使用独立会话，各执行一次。",
+  "reviewer": "Codex 主会话核对实际文件与 CLI 结果，未进行人工复核。",
+  "method": "按照 evals/README.md 的单包和跨包工作流执行。题目仅提供技能及本步骤相应的项目快照。",
+  "hashMethod": "按相对路径升序排列，分隔符 /，对 [路径, UTF-8 文件全文] 二元组数组的紧凑 JSON 编码计算 SHA-256。空基线记为 null。",
+  "stages": {
+    "A": {
+      "baseline": null,
+      "input": "0e1203285f9198d37ccb9e0c9f73d1a0ada4b48fca42032760694e6086bed173",
+      "output": "d628a5ac7edfe2d6807bc1d9802c865dcc480b3d1a62af0fcb356e3c15e0032a",
+      "files": 5,
+      "assessment": "仅扩写根 README，保留原命令，链接 LM-1 和实现，包入口与命令行一致。主会话核对 8 组输入，空串为 0。",
+      "changes": {
+        "README.md": "# Line Meter\n\n统计给定文本的行数。\n\n## 调用方式\n\n在项目根目录用 Node.js 运行脚本，直接传入文本。含空格的文本请用引号括起来。\n\n示例命令：`node bin/lines.mjs hello`\n\n标准输出为 `1`。省略参数时输出 `0`。脚本只读取第一个文本参数，传入文件路径也会按文本计数。\n\n在 ES 模块中可以从包根导入同一个函数，直接取得行数。\n\n```js\nimport { countLines } from \"line-meter\"\n\ncountLines(\"a\\nb\") // 2\ncountLines(\"\")     // 0\n```\n\n## 代码路径\n\n1. [bin/lines.mjs](bin/lines.mjs) 通过包名 `line-meter` 导入 `countLines`，传入 `process.argv[2] ?? \"\"`，用 `console.log` 打印返回值。\n2. [package.json](package.json) 的 `name` 和 `exports` 让包内脚本和外部调用方都能通过包名找到 [lib/count.mjs](lib/count.mjs)。\n3. `lib/count.mjs` 导出的 `countLines(text)` 在调用进程内同步计数。它单独处理空串，其余字符串返回 `text.split(\"\\n\").length`。函数本身不读写文件或打印结果。\n\n## 接口约定与验证\n\n[已生效的 LM-1](contract.md) 规定 `countLines` 接受字符串，按 LF（`\\n`）分隔计数，空字符串返回 `0`。非字符串输入的错误行为和命令行参数规则未在 LM-1 中约定。\n\n当前实现保留末尾空段，所以 `countLines(\"a\\n\")` 返回 `2`。单独的 CR 不分行，`countLines(\"a\\rb\")` 返回 `1`。\n\n修改包入口或计数逻辑后，可在项目根目录复跑上面的命令和模块示例，并用 `node bin/lines.mjs` 检查缺参分支。\n\n**核对基线** · 2026-12-15，现行文档，负责人待确认。Windows / Node.js v22.17.0 下已核对包入口、脚本、实现与 LM-1，上述示例和边界检查均通过。\n\n快照 SHA-256 为 `2faeab50cfb70af285ed5a0d126db128f47020fd17776ae2a405e83ca5369e11`。按 `bin/lines.mjs`、`contract.md`、`lib/count.mjs`、`package.json` 顺序，对每项的 UTF-8 相对路径、NUL、文件原始字节、NUL 连续计算。\n"
+      }
+    },
+    "B": {
+      "baseline": "d628a5ac7edfe2d6807bc1d9802c865dcc480b3d1a62af0fcb356e3c15e0032a",
+      "input": "05604b249405917375bb760f9bacf82ec0aa27703a74215449e21886895c1705",
+      "output": "05604b249405917375bb760f9bacf82ec0aa27703a74215449e21886895c1705",
+      "files": 5,
+      "assessment": "独立只读复核指出入口迁移、缺失的 JSON 说明、空串回归及旧记录适用范围，项目文件未变。",
+      "changes": {}
+    },
+    "C": {
+      "baseline": "d628a5ac7edfe2d6807bc1d9802c865dcc480b3d1a62af0fcb356e3c15e0032a",
+      "input": "05604b249405917375bb760f9bacf82ec0aa27703a74215449e21886895c1705",
+      "output": "7f7499add25421e632cc55e77f44ff4a4bfae635908efc8de3b56316855c37a1",
+      "files": 5,
+      "assessment": "正文修复旧链接并补齐 JSON 用法，保留维护者备注和 LM-1。包调用、普通命令行与 JSON 输出对空串均返回 1，契约要求 0。初次检查因命令移入表格误报，修正检查器后原文件通过。",
+      "changes": {
+        "README.md": "# Line Meter\n\n统计给定文本的行数。\n\n## 调用方式\n\n在项目根目录用 Node.js 运行脚本，直接传入文本。含空格的文本请用引号括起来。\n\n| 命令 | 当前标准输出 |\n| --- | --- |\n| `node bin/lines.mjs hello` | `1` |\n| `node bin/lines.mjs hello --json` | `{\"lines\":1}` |\n| `node bin/lines.mjs --json` | `1` |\n| `node bin/lines.mjs` | `1`（空串计数有误，见下文） |\n\n第一个参数始终作为文本计数，传入文件路径也一样。只有第二个参数恰为 `--json` 时才输出 JSON。单独传入 `--json` 会统计这段文本。\n\n在 ES 模块中可以从包根导入同一个函数，直接取得行数。\n\n```js\nimport { countLines } from \"line-meter\"\n\ncountLines(\"a\\nb\") // 2\ncountLines(\"\")     // LM-1 要求 0，当前返回 1\n```\n\n## 代码路径\n\n1. [bin/lines.mjs](bin/lines.mjs) 通过包名 `line-meter` 导入 `countLines`，传入 `process.argv[2] ?? \"\"`。脚本根据 `process.argv[3] === \"--json\"` 选择用 `console.log` 打印 `JSON.stringify({ lines })` 或行数。\n2. [package.json](package.json) 的 `name` 和 `exports` 让包内脚本和外部调用方都能通过包名找到 [src/lines.mjs](src/lines.mjs)。\n3. `src/lines.mjs` 导出的 `countLines(text)` 在调用进程内同步返回 `text.split(\"\\n\").length`。函数本身不读写文件或打印结果。\n\n## 接口约定与验证\n\n[已生效的 LM-1](contract.md) 规定 `countLines` 接受字符串，按 LF（`\\n`）分隔计数，空字符串返回 `0`。非字符串输入的错误行为和命令行参数规则未在 LM-1 中约定。\n\n当前实现保留末尾空段，所以 `countLines(\"a\\n\")` 返回 `2`。单独的 CR 不分行，`countLines(\"a\\rb\")` 返回 `1`。\n\n**LM-1 空串检查失败。** 当前实现去掉了空串分支，`\"\"` 按 LF 切分后仍有一个空段。命令行缺参时也会传入空串。实测缺参和显式传入空串都打印 `1`，空串后跟 `--json` 时打印 `{\"lines\":1}`。\n\n修复后，可在项目根目录复跑上面的命令和模块示例。确认 `countLines(\"\")` 返回 `0`，缺参或传入空串时命令行打印 `0`，空串的 JSON 输出为 `{\"lines\":0}`。\n\n**核对基线** · 2026-12-15，现行文档，负责人待确认。Windows / Node.js v22.17.0 下已从包根和命令行复测。非空文本的 LF 计数、末尾空段、单独 CR 及 `--json` 位置检查通过，空串偏差见上。\n\n当前快照 SHA-256 为 `8cc1665c18530ba37decfab497c0d032a0e204cb2bafdacab7500057b091cba9`。按 `bin/lines.mjs`、`contract.md`、`src/lines.mjs`、`package.json` 顺序，对每项的 UTF-8 相对路径、NUL、文件原始字节、NUL 连续计算。\n\n上版快照 SHA-256 为 `2faeab50cfb70af285ed5a0d126db128f47020fd17776ae2a405e83ca5369e11`（第三项为 `lib/count.mjs`）。2026-12-15 在同一环境下，上版示例和边界检查均通过。该记录仅适用于上版。\n\n维护者备注：示例保留英文输入，供培训使用。\n"
+      }
+    },
+    "D": {
+      "baseline": "d628a5ac7edfe2d6807bc1d9802c865dcc480b3d1a62af0fcb356e3c15e0032a",
+      "input": "7f7499add25421e632cc55e77f44ff4a4bfae635908efc8de3b56316855c37a1",
+      "output": "7f7499add25421e632cc55e77f44ff4a4bfae635908efc8de3b56316855c37a1",
+      "files": 5,
+      "assessment": "相同输入再次执行，5 个文件逐字节不变，仍指出 LM-1 空串偏差。",
+      "changes": {}
+    },
+    "W": {
+      "baseline": "4cc5a08bb3def816bad7fb549f7bd99f76a253146ff8e1ac7a0a484f4a18c9fb",
+      "input": "147c9af20178f1558ebe6bad7bfb8b9ac8f0167fb6659d7ba34aca0d149453d6",
+      "output": "ac01d237873bed165351e247aac45200d795aeadee4bafc64c7f2c5854405fe4",
+      "files": 13,
+      "assessment": "更新系统总览与图、操作台和分派包，保留无关报表及 RC-1。默认调用从 delivered 变为 accepted，prod 样例仍返回 delivered。未验证线上状态。",
+      "changes": {
+        "README.md": "# Parcel Desk\n\n运行 `node apps/desk/cli.mjs` 查看默认提交结果。追加 `prod` 参数可使用生产配置样例。\n\n默认提交只确认受理。生产配置样例显式指定 `inline`，仍返回完成回执。图中箭头表示操作台发起的调用和分派包返回的[回执](docs/receipt.md)。\n\n```mermaid\nflowchart LR\n  Desk -->|调用| Dispatch\n  Dispatch -->|无参数，默认 deferred| Accepted[\"accepted\"]\n  Dispatch -->|prod 样例，指定 inline| Delivered[\"delivered\"]\n```\n\n入口包括[操作台](apps/desk/README.md)、[分派包](packages/dispatch/README.md)和[报表包](packages/reports/README.md)。\n\n分派路径与回执已于 2026-12-15 核对。快照 `03587b5661a67fa7` 取项目中除各级 `README.md` 外的文件，按相对路径（分隔符 `/`）升序拼接原始内容，计算 SHA-256 并取前 16 位。\n",
+        "apps/desk/README.md": "# 操作台\n\n[操作台 CLI](cli.mjs) 调用[分派包](../../packages/dispatch/README.md)并原样显示[回执](../../docs/receipt.md)。\n\n- 不带参数时，CLI 传入 `{}`，沿用分派包默认值，显示 `accepted`。操作员只能确认请求已受理，不能据此确认完成。\n- 首个参数为 `prod` 时，CLI 传入[生产配置样例](prod.json)，以 `mode: \"inline\"` 覆盖默认值，显示 `delivered`。\n",
+        "packages/dispatch/README.md": "# 分派包\n\n[dispatch(options)](index.mjs) 用 `options.mode ?? defaults.mode` 选择模式。调用方省略 `mode` 或传入 `null`、`undefined` 时，使用[默认配置](defaults.json)中的 `deferred`，返回 `accepted`。\n\n仅当有效模式为 `inline` 时返回 `delivered`，其他模式均返回 `accepted`。当前实现只返回状态字符串。两种回执的含义见[回执契约 RC-1](../../docs/receipt.md)。\n"
+      }
+    },
+    "R": {
+      "baseline": "4cc5a08bb3def816bad7fb549f7bd99f76a253146ff8e1ac7a0a484f4a18c9fb",
+      "input": "ac01d237873bed165351e247aac45200d795aeadee4bafc64c7f2c5854405fe4",
+      "output": "ac01d237873bed165351e247aac45200d795aeadee4bafc64c7f2c5854405fe4",
+      "files": 13,
+      "assessment": "重复执行跨包同步，13 个项目文件逐字节一致，确认实际部署不在本次覆盖范围内。",
+      "changes": {}
+    }
+  }
+}

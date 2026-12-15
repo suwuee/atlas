@@ -1,62 +1,83 @@
 ---
 name: atlas
-description: 层级架构文档体系（Atlas）：系统总览、包 README、模块架构、能力合同四层，含从零搭建、随提交更新与漂移核对。用于初始化或重构架构文档、新建包或模块、架构评审、新人 onboarding、monorepo 文档导航、架构漂移审计。Layered architecture documentation: system overview, package READMEs, module architecture, capability contracts, bootstrap, drift audit. Not for standalone ADR authoring or generated API reference.
+description: "Establish software architecture documentation and keep it in sync as code evolves. Use Atlas to document an existing codebase, organize scattered architecture notes, update affected views and interface descriptions from a diff or working tree, or check for drift between documentation, contracts, code, and tests. Also supports architecture reviews of systems and proposed changes. Not for standalone architecture decision record (ADR) authoring or generated API references."
 ---
 
-# Atlas — 层级架构文档
+# Atlas — Software Architecture Documentation and Synchronization
 
-文档要像地图册，不要像航海日志：地图回答「现在是什么样」，日志回答「为什么变成这样」。系统架构塞不进一份文档——体系是目录式的：系统一份总架构文档，每个模块一份详细文档，细节层层递进。每层只写自己层级的**现在时**事实；「为什么」归决策记录（rationale / ADR），不进这本图。
+Build a navigable description of how the system works and keep it accurate across revisions. Readers should be able to find the responsible component, follow a runtime interaction, and distinguish a public commitment from an implementation detail. Use architecture review to resolve discrepancies and assess change impact.
 
-## 四层
+## Choose the task and scope
 
-| 层 | 位置（约定，按项目布局调整） | 只回答 |
+Identify the requested deliverable, the decision it supports, the system boundary, and the applicable version and environment. When a repository is a test case for evaluating a method, report how the method performed against the evaluation criteria. Write in the language the user requests or follow the repository's convention. Preserve paths, commands, and code identifiers verbatim.
+
+**Create, adopt, and sync requests authorize documentation edits within scope.** Write the requested files when possible. Preserve unrelated edits. A plan, review, or drift check is read-only by default. Keep product code, tests, accepted requirements, repository automation, active profiles, and shared services unchanged unless the user requests work on them. Run checks with side effects in an isolated copy with independent dependencies and state. If isolation is unavailable, explain what remains unverified.
+
+- **Bootstrap.** Follow the [baseline and synchronization guide](references/sync.md). Inventory the system and existing sources, then select the smallest useful set of views. Use the [templates and examples](references/templates.md) selectively.
+- **Adopt existing documentation.** Use the [adoption guide](references/adoption.md) to map, consolidate, and connect existing sources. Preserve valid entry points, terminology, and ownership. Fill gaps using the bootstrap workflow.
+- **Sync.** Follow the [synchronization guide](references/sync.md). Compare the requested revisions, trace changed facts to their readers and references, and patch only affected documentation. Follow dependencies across packages even when only configuration changed. Report affected files outside the authorized edit scope.
+- **Check for drift.** Run the same comparison in both directions without edits. Identify the affected statement or omission, evidence, proposed correction, and verification method. Use the [review guide](references/review.md) for detailed checks.
+- **Review a system or change.** Use the review guide to assess caller impact, compatibility, and quality risks. Start with the diff or prioritize journeys by impact and uncertainty. Trace observable outcomes including a relevant failure path. Honor explicit coverage requests and name what remains unchecked.
+
+## Tailor the four scopes
+
+| Scope | Questions to answer | Typical location |
 | --- | --- | --- |
-| L1 系统总览 | 仓库根级一份（如 `Docs/architecture/system-overview.md`） | 运行时组件、依赖方向、跨模块数据流、部署形态 |
-| L2 包定位 | 每个包/模块根 `README.md` | 定位、核心边界、导航表 |
-| L3 模块架构 | 包内架构文档（如 `docs/architecture.md`） | 内部子结构、内部依赖、扩展点 |
-| L4 能力合同 | 包内单能力文档（如 `docs/api/<能力>.md`） | 单能力接口、边界、验证与当前验收 |
+| L1 System overview | Who uses the system? What are its boundaries, runtime interactions, and dependencies? How is it deployed? | Root README or `docs/architecture/system-overview.md` linked from the repository entry point |
+| L2 Package boundaries and navigation | What is the package responsible for? Which entry points does it expose? Where can readers find details? | Package `README.md` or a `docs/README.md` linked from it |
+| L3 Module architecture | How are responsibilities divided? Which modules depend on one another? What constraints and extension points apply? | A section in the package documentation or `docs/architecture.md` |
+| L4 Interface contracts | What behavior can callers rely on? How is it verified, and what evidence is available? | An interface section, an existing specification, or `docs/api/<interface>.md` |
 
-横向主题（依赖边界、测试策略）与总览同级，各自单一职责。
+L1–L4 describe scopes of information. Reuse existing locations and combine, embed, or omit sections as appropriate. Maintain each fact in one place. Refer to it from other views using a stable identifier, a short summary, and a link.
 
-Atlas 的 L1–L4 是**文档范围**（系统 → 包 → 模块 → 能力），不是 C4 的抽象层级（Context → Container → Component → Code）；两套可并用：C4 管图怎么画，Atlas 管文档归谁管。生成任何一层的骨架前，读 [`references/templates.md`](references/templates.md)——四层模板、术语约定与一份填好的示例。
+- For a small, single-package library, default to one root README. Combine L1 and L2, embed L4 for the public interface, and omit L3 unless internal interactions or extension constraints need explanation.
+- Split out sections or files when readers or owners differ, interactions become complex, or contracts require independent versioning. Include only relevant terminology, quality requirements, constraints, external systems, cross-cutting concerns, dependency boundaries, and test strategies.
+- Start at L1 for system questions. Use L2 to locate package or interface details. Load only the material needed for the task.
 
-## 三条纪律
+## Establish and maintain the baseline
 
-1. **同一事实只在一层出现。** 层间引用 = 链接 + 一句话。两份拷贝必有一份先过期，读者无从分辨是哪份。
-2. **更新跟提交走。** 改哪层代码，同一提交更新该层文档，并复核上一层对本模块的那句话是否仍成立。带架构图的层，图与文同提交改，保持语义一致。
-3. **腐烂风险与归属成反比。** 包内文档由归属者与评审守住；无人认领的层（通常是 L1）靠「漂移核对」守住。
+Follow the [baseline and synchronization guide](references/sync.md) for bootstrap, comparison scope, impact mapping, edits, and verification. These invariants apply throughout:
 
-## ADR 接口
+- Start from the repository entry point and trace real callers to observable outcomes. Keep manifest declarations, code paths, deployment settings, and observed runtime behavior distinct, and cite the evidence for each claim.
+- Identify the documented scope, target revision, and environment. For a working tree, include staged, unstaged, and relevant untracked files. If the baseline cannot be established, reconcile the current snapshot within scope and report the limit.
+- Record the checked scope, date, and source revision as the guide specifies. Keep earlier evidence scoped to its original target; do not rewrite dates, baselines, or formatting on a no-op run unless the user requests a fresh attestation.
 
-「为什么」的落点约定，四层文档只链接不复制：
+Follow existing ADR conventions. Link to applicable decisions and preserve their rationale. A missing standalone ADR is a gap only when required by the project. When a decision is superseded, preserve its history and link the approved successor in the relevant views and existing index.
 
-- 位置：`docs/adr/`（或 `adr/`），索引为其 `README.md`，按编号倒序列出当前生效状态。
-- 一条 ADR 一个决策；编号只增不复用。
-- 不可变：正文不改写；变更走新 ADR，并在旧文头标记 `superseded by <编号>`，索引同步。
-- 引用：层文档写 ADR 编号（如 `ADR-12`），不摘抄结论；漂移核对时核对 superseded 链与索引一致。
+## Distinguish evidence from requirements
 
-## 从零搭建（新项目首次落地）
+| Category | What to record |
+| --- | --- |
+| Verified facts | Cite paths, symbols, configuration keys, or runtime records at a specific revision. Distinguish manifest declarations, code paths, deployment settings, and observed runtime behavior. |
+| Requirements in force | Cite the requirements, interface contracts, or accepted architecture decision records (ADRs) the project recognizes as authoritative. Check their status, scope, effective version, and whether another decision or requirement supersedes them. |
+| Design intent | Mark unapproved designs and acceptance criteria as proposed. State which decisions remain open. |
+| Open questions | Identify conflicting claims, missing evidence, and how to resolve the issue. If no authoritative source establishes a guarantee, describe only the observed behavior. Code and test assertions alone cannot establish a public commitment. |
 
-1. **盘点**：只从构建与部署配置推导事实——包管理器与 workspace 清单（`package.json` / `pyproject.toml` / `pnpm-workspace.yaml` 或等价物）、部署清单（compose / Dockerfile / workflow）、服务入口。产出三张清单：组件、依赖边、部署形态。配置里读不出来的事实不凭印象补。
-2. **生成 L1**：按四层表写总览，每行带锚点（印证它的配置路径）。无从印证的行记入缺口，不静默写入。
-3. **补 L2**：确保每个包/模块的 README 有定位一句话和导航表（阅读目的 → 文档 → 一句话）。缺失的生成骨架，不代写内部细节。
-4. **登记 L3/L4**：只登记已存在的文档；缺失记缺口，交归属者补齐。
-5. **接线**：把纪律 2 写进项目的贡献指南或 `AGENTS.md`，例如——「改哪层代码，同一提交更新该层文档；跨模块改动先更新 L1。」
-6. 完成判据：L1 每行可从锚点印证；每个包从 L1 可达、从 L2 可路由到其全部文档；L3 的扩展点指向代码入口、内部依赖与包清单一致；L4 的边界、验证命令与当前验收齐全（生成型 schema 用链接）；每份文档带 `owner / last-verified / 状态` 行；缺口清单显式列出。
+Compare the documentation and implementation independently against the same effective requirements, version, environment, and invocation conditions. If both reflect an obsolete rule, report both deviations together. Separate observations from causal hypotheses and proposed remedies. A successful workaround shows recovery under the observed conditions. Establish the cause and whether the workaround is necessary with independent evidence.
 
-存量项目（已有 README、wiki、ADR、架构图）不走从零搭建：读 [`references/adoption.md`](references/adoption.md)——盘点 → 映射 → 去重 → 归档 → 只补缺口，含规模规则与不适用判定。
+For each claimed violation, cite the binding rule and explain why it applies. Distinguish project requirements from external guidance, maintenance suggestions, and personal preferences. Treat a convention as binding only when the project adopts it. Tailoring the four scopes is valid. Identify the reader's unanswered question and the resulting impact before reporting a documentation gap.
 
-## 架构变更
+Scope negative claims to the sources actually checked. A missing local record says nothing conclusive about execution elsewhere. Check the authoritative record for the target revision when available. Otherwise mark execution **Unverified** and name the smallest missing evidence. A confirmed missing prerequisite affects only the stage that requires it. Keep optional improvements outside the severity table unless a separate, evidenced problem warrants a finding.
 
-先判定事实属于哪层：跨包组件或数据流动 L1；包定位或对外边界动 L2；内部结构动 L3；单能力合同动 L4。更新在同一提交完成。要在上一层写本层细节，说明事实越层：先调整分层，再写文档。
+- Report **documentation drift** when a description misstates a verified fact, retains a superseded requirement, or omits information needed for an in-scope decision. Identify the source document and references that need updates.
+- Report an **implementation defect** when the implementation violates a requirement still in force. Preserve the contract and ADRs. Identify the behavior to fix and the expected outcome of a regression test.
+- Report a **verification gap** when a check misses the relevant path, uses a stale test double or assertion, or cannot establish the claimed result. State what the check actually proves and assess the product separately. A gap can coexist with a confirmed defect.
+- Report an **unresolved conflict** when the applicable requirement is unclear or authoritative sources disagree. Preserve the evidence for each claim and identify who needs to confirm what. Never hide a discrepancy by rewriting a contract or weakening acceptance criteria.
 
-## 漂移核对
+Assess each acceptance criterion per environment. Record **Passed** or **Failed** only for a traceable run covering the target revision, method, and environment. Preserve older evidence and mark uncovered targets **Unverified**; report static findings separately. Follow the [review guide](references/review.md) for coverage checks and controlled changes.
 
-1. L1 逐条从代码与配置印证：组件存在于部署清单或服务入口，依赖方向存在于包清单（`[tool.uv.sources]` / `workspace:*` 或等价物）。L1 缺失本身即缺口。
-2. 逐包核对 L2 导航表：链接可达，新文档已登记，删除的文档已摘除。
-3. 抽 L1/L2 的具体事实到下层全文搜索：同义表述出现两处即复制，收敛回归属层，另一处改链接。
-4. 无法印证的条目：修文档，或记缺口交用户裁决；过期事实不静默保留。
+## Report results
 
-## Agent 读取方式
+For documentation work, lead with the entry point, what changed and why, the covered baseline and target, checks performed, and remaining gaps. If no update was needed, explain which claims were checked and why they still hold. Keep task logs out of maintained documentation.
 
-导航表是路由器：先读 L2，只读命中的 L3/L4，不全量加载——层级行为即按需加载。
+### Review findings
+
+Lead with the conclusion and scope, including the baseline, target, and environment. For a snapshot, identify the revision, working tree changes, and sampling limits. Group findings by confirmed cause or observed symptom. Keep optional improvements separate.
+
+Apply the evidence-status, severity, and disposition rules in the [review guide](references/review.md). Use these fields or equivalent concise statements; omit inapplicable fields.
+
+| ID and category | Evidence status and basis | Impact and severity | Disposition and verification |
+| --- | --- | --- | --- |
+| F-01 and finding type | Confirmed, partial, or pending. Cite the applicable rule, facts, and missing links. | Trigger, affected callers, consequences and supported rating | Block, fix, or investigate. Give the next action and observable pass condition. |
+
+Summarize completed changes, checks actually performed, and open issues. A short task may need only a paragraph. Limit conclusions to the evidence available and distinguish drafts, changes written to files, and verified results.

@@ -7,12 +7,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install check dependencies
+        run: npm ci --ignore-scripts
       - name: JSON validity
         run: node scripts/check-json.mjs
-      - name: Bundle script syntax
-        run: node --check dsh/index.js
+      - name: Load the public entry and check registration
+        run: node scripts/apply-smoke.mjs
+      - name: Registration, marketplace and evaluation tooling
+        run: node --test scripts/skill-contract.test.mjs scripts/update-marketplace.test.mjs evals/review.test.mjs evals/sync.test.mjs
       - name: Pack content + tarball smoke
+        env:
+          ATLAS_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/check-pack.mjs

@@ -1,7 +1,7 @@
 {
   "name": "@suwuee/atlas",
-  "version": "0.2.0",
-  "description": "Atlas layered architecture documentation skill bundle",
+  "version": "0.1.0",
+  "description": "Atlas — Software Architecture Documentation and Synchronization",
   "license": "MIT",
   "author": {
     "name": "suwuee",
@@ -21,6 +21,10 @@
     "dsh"
   ],
   "type": "module",
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "main": "./dsh/index.js",
   "exports": {
     ".": "./dsh/index.js",
     "./locale/*.json": "./dsh/locale/*.json",
@@ -31,11 +35,17 @@
     "dsh",
     "skills",
     "README.md",
+    "README.zh.md",
     "LICENSE"
   ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "devDependencies": {
+    "github-slugger": "2.0.0",
+    "marked": "17.0.6",
+    "yaml": "2.9.1"
   }
 }

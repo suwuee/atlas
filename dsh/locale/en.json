@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Atlas",
-    "description": "Layered architecture documentation rules: system overview, package READMEs, module architecture, and capability contracts, with bootstrap and drift checks."
+    "title": "Atlas — Software Architecture Documentation and Synchronization",
+    "description": "Document a codebase, connect existing architecture views, and keep them in sync with changes to code and contracts. Check for drift and review the impact on callers."
   }
 }

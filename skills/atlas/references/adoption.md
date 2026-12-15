@@ -1,32 +1,32 @@
-# Atlas 存量接入与规模规则
+# Atlas adoption and scope tailoring
 
-已有文档的项目如何接入 Atlas，以及不同规模仓库的取舍。新项目走 SKILL.md 的「从零搭建」；本文回答两件事：**已有 README、wiki、设计文档、ADR、过期架构图时怎么办**，和**这个仓库值不值得四层全上**。
+Applies to projects with existing READMEs, wikis, interface specifications, ADRs, or architecture diagrams. Start with the reader's question, then choose where to maintain the answer. Preserve valid project conventions and authoritative external sources.
 
-## 存量接入：盘点 → 映射 → 去重 → 归档 → 只补缺口
+## Choose the smallest useful scope
 
-不重写，只搬运与收敛。迁移期间旧文档**冻结写入**——新事实直接进四层，旧文档不再更新，避免两套并行生长；收敛完成后归档收尾。
+| Scenario | Suggested organization | When to expand |
+| --- | --- | --- |
+| One-off script, prototype, or content-only repository | Keep existing documentation when no architecture question needs ongoing maintenance | When external users, stable interfaces, or long-running responsibility appear, record the corresponding boundaries and agreements |
+| Single-package library | One README combines L1/L2; L4 for public interfaces on the same page. Simple re-exports do not need L3 | Add L3 when internal collaboration needs explanation. Link a separate specification when an interface has its own version or maintainer |
+| Multi-package project | Root entry covers L1; package READMEs cover L2; embed or link L3/L4 as needed | With many packages, summarize L1 by domain, link domain indexes, then locate packages |
+| Multi-repository system | Maintain a shared overview for the target system and link boundaries, modules, and contracts maintained in each repository | When released independently, state each repository's version, compatibility range, and cross-repository verification basis |
 
-1. **盘点**：列出现有文档清单，逐份判定三件事——内容属于哪层（L1–L4 或横向主题）、是现状还是历史、能否从代码与配置印证。
-2. **映射**：现状内容归入对应层；历史内容（「为什么这么定」）归 ADR / rationale；表达工具（架构图、模板章节）保留其图、剥离重复的正文事实。
-3. **去重**：同一事实出现在多份文档时，收敛回归属层，其余改链接。判据同「漂移核对」第 3 步。
-4. **归档**：被收敛的旧文档移入 `docs/archive/`，文头加一行「已被 <新位置链接> 取代」。不直接删除——保留审计线索；确认无人引用后再清理。
-5. **只补缺口**：映射后缺的层按 [`templates.md`](templates.md) 生成骨架，缺口显式登记，不代写内部细节。
+Use the table as a starting point. Include a component based on actual delivery, operation, and maintenance responsibility. Test fixtures, examples, and generated directories can usually be skipped; tools with runtime responsibility, independent consumers, and scheduled tasks still count. Generated API references can link to their maintaining source.
 
-### 已有 C4 / arc42 文档
+Distinguish **not applicable** from **missing basis**. For example, a service-free library can omit deployment sections, while a library with external callers but no confirmed compatibility agreement should record that gap. Do not create placeholder pages, topic indexes, or contribution guides for omitted scopes.
 
-图归图，账归账：C4 / arc42 是表达方式，Atlas 管归属。
+## Migration steps
 
-- 图可作为所属层的架构图保留：图源文件提交进仓库，与文同提交更新（纪律 2）。
-- 图承载的**事实**（组件、依赖、边界）收敛进该层的表格与文字；图不再是唯一事实源。
-- 纯历史性章节（评审记录、过程稿）归档。
+1. **Inventory.** Record location, reader, maintainer, baseline, and status for each source. Separate requirements in force, current implementation, proposed design, and historical records. Handle conflicts using [SKILL.md](../SKILL.md); keep undecided items and the confirmation path.
+2. **Map.** Map existing sections, diagrams, interface definitions, and verification records to applicable L1–L4 by concern. One file may cover multiple scopes. Existing C4 diagrams or arc42 sections can be maintained in place; state viewpoint, legend, evidence, and editable source. Link decision rationale to existing ADRs.
+3. **Deduplicate.** Choose one maintaining location for duplicate content; other entries keep a short summary, stable identifier, and link. Check version and applicability before resolving contradictory statements. When moving the maintaining location, update references to avoid parallel maintenance.
+4. **Fill necessary gaps.** Use [templates](templates.md) only for content readers actually need and that is not yet covered. Make system descriptions reachable from the repository entry and related interfaces and internal structure reachable from package entries. List unknown owners or unverified items explicitly.
+5. **Handle old entry points.** Archive only when the migration scope includes archiving and the replacement is verified. Follow the steps below. Keep contracts and decisions still in force and their history; do not treat unresolved conflicts as obsolete material.
+6. **Verify.** Run a [bidirectional drift check](review.md) on affected scope. Report what was kept, merged, moved, or archived, and list uncovered evidence and later verification steps. Continue with [incremental synchronization](sync.md) using the confirmed entries and baseline.
 
-## 规模规则
+## Archiving and link migration
 
-| 规模 | 建议 |
-| --- | --- |
-| 单文件 / 脚本 / 原型 / 纯内容仓 | **不适用**。判据：有第二个读者且会跨迭代演化，才值得上 Atlas |
-| 小仓（约 10 个包以内） | L1 必建；各包 README 即 L2；L3/L4 只在文档会被第二个读者用到时建 |
-| 大仓（几十到几百个包） | L1 组件表按域分段：先列 domain 一行（域 + 一句话 + 下钻链接），域内组件登记到该域的 L2 索引；不在 L1 展开每个包 |
-| 多仓库系统 | 一份 L1 对应一个可部署系统，放在部署清单所在仓；共享库各仓自有 L2/L3，被多个 L1 以「链接 + 一句话」引用 |
-
-**排除判据**：`examples/`、`fixtures/`、生成目录（`generated/`、`dist/`）不入 L2 导航与 L1 组件表；`tools/` 与脚本按「是否运行、是否交付」判定——是运行时组件就入 L1（如 vendored 反向代理），一次性脚本不入。判据是行为，不是目录名。
+- Use the project's archive directory; `docs/archive/` is the default. Link to the replacement at the top of the archived copy and keep an audit trail. Complete moves and link migration in the same commit or pull request.
+- Search for references to old paths and update README, navigation tables, and other maintainable inbound links. Recalculate relative links, images, and attachment paths for the archive location; verify every section anchor.
+- For external or untraceable inbound links, leave a pointer at the old path to the current documentation and archived copy. Keep old anchors that known inbound links use and point them to the corresponding new sections.
+- Verify file and section links from current navigation, archived copies, and original entries. Clean up pointers only after confirming no one references the original entry.

@@ -1,0 +1,3 @@
+# The evaluation harness fingerprints the original instruction and input bytes.
+skills/atlas/**/*.md text eol=lf
+evals/inputs/*.md text eol=lf

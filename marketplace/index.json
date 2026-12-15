@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "title": { "en": "suwuee skills", "zh": "suwuee 技能索引" },
+  "description": { "en": "Installable DSH skill bundles by suwuee.", "zh": "suwuee 的可安装 DSH 技能包。" },
+  "metadata": {
+    "categories": {
+      "engineering": { "title": { "en": "Engineering", "zh": "工程" } }
+    }
+  },
+  "plugins": []
+}

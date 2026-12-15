@@ -1,5 +1,5 @@
 interface:
   display_name: "Atlas"
-  short_description: "Layered architecture documentation: overview, package READMEs, module architecture, capability contracts"
+  short_description: "Build and synchronize software architecture documentation"
 policy:
   allow_implicit_invocation: true

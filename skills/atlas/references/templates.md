@@ -1,293 +1,323 @@
-# Atlas 模板与示例
+# Atlas templates and examples
 
-四层文档的骨架模板与一份填好的示例。生成任何一层的骨架前先读对应模板；示例展示填好的样子。
+Choose the applicable scope in [SKILL.md](../SKILL.md), then use the corresponding fragments. Adjust heading levels, turn tables into short sentences, merge onto one page, or link existing specifications. Remove sections that do not apply; files and criteria in the examples are illustrative only.
 
-## 目录
+## Contents
 
-1. 术语约定
-2. L1 模板 · 系统总览
-3. L2 模板 · 包 README
-4. L3 模板 · 模块架构
-5. L4 模板 · 能力合同
-6. 示例 · acme-orders（填好的样子）
+1. Standards references and terminology
+2. L1 template · System overview
+3. L2 template · Package boundaries and navigation
+4. L3 template · Module architecture
+5. L4 template · Interface contracts
+6. Single-page example · Single-package library
+7. Multi-file example · acme-orders
 
-全部模板共同遵守：**层间引用 = 链接 + 一句话**。证据按层：L1/L3 的结构事实带可印证锚点（配置路径、代码入口）；L2/L4 用链接、命令或测试名作证据；叙述句不需锚点。
+L1/L3 structural facts cite concrete configuration keys, code symbols, or runtime records. L2 points to package documentation and public interfaces. L4 separates agreements from implementation and ties acceptance criteria to verification methods and results.
 
-## 术语约定
+Sections in one document may share the following maintenance record. State baselines separately when they differ. `last-verified` records the scope, date, and version actually checked; mark it as pending when the check is missing. When there is no commit or only partial working-tree changes, see [Record verifiable versions](sync.md#record-verifiable-versions). `status` is the document status; contract effect and test results are recorded separately.
 
-| 词 | 指什么 | 落在哪层 |
+`owner: <owner or to confirm> ｜ last-verified: <scope, date, commit or working tree> ｜ status: <active / draft / deprecated>`
+
+## Standards references
+
+Atlas's four scopes are a documentation organization and maintenance convention. The standards below inform terminology and content; formal conformance must be assessed item by item against a specific architecture description.
+
+- An architecture description identifies the target system, stakeholders, and concerns, and explains the current state through associated architecture viewpoints, views, decisions, and rationale. [ISO/IEC/IEEE 42010:2022](https://www.iso.org/standard/74393.html)
+- Interface-related requirements are expressed as verifiable statements and traced to verification evidence via identifiers the project already uses. [ISO/IEC/IEEE 29148:2018](https://www.iso.org/standard/72089.html)
+- A product quality model can identify and classify quality requirements. For selected characteristics, the project defines applicable scenarios, measurable targets, and pass conditions. [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html)
+- A project can express static structure at different granularity with C4 system context, container, component, and code diagrams, or organize architecture content with the arc42 template. [C4 diagrams](https://c4model.com/diagrams), [arc42 template](https://docs.arc42.org/home/)
+
+## Terminology
+
+| Term | Meaning | Scope |
 | --- | --- | --- |
-| 组件 | 运行时进程或服务（API、前端应用、worker、数据库、网关） | L1 |
-| 包 / 模块 | 可独立交付的代码单元（workspace 包、语言包、库） | L2（对外定位）、L3（内部结构） |
-| 能力 | 对外可调用的功能面（HTTP 端点、CLI 命令、公开 API） | L4 |
+| Stakeholder and concern | People, teams, or organizations involved, and the questions they care about; for example, maintainers care about dependency direction | L1 |
+| Architecture viewpoint / view | A viewpoint defines how to express concerns; a view describes a specific system's architecture according to that convention | By concern |
+| Runtime element | Application processes, services, data stores, and other runtime participants | L1 |
+| Package / module | A package is a unit of build, dependency management, or distribution. A module divides code by responsibility and may live inside a package | L2 (external boundary), L3 (internal structure) |
+| Quality requirement | A measurable requirement on product quality under a given scenario, such as a response-time limit under load | L1 entry point |
+| Interface contract | Behavior callers can rely on, including inputs, outputs, errors, boundaries, and related acceptance criteria | L4 |
+
+For example, an order-creation interface must keep the 95th percentile response time at or below 250 ms under a test load of 100 requests per second for 10 minutes. Scenario, metric, and threshold all contribute to the acceptance criteria.
 
 ---
 
-## L1 模板 · 系统总览
+## L1 template · System overview
 
 ```markdown
-# <系统名> System Overview
+# <System name> System Overview
 
-L1 系统总览：只回答「现在是什么样」。目录与分层边界归 <repo-structure 链接>；「为什么」归 <ADR 索引链接>。每行带锚点，核对方法见文末。
+<State the applicable environment and version; link related architecture decisions and rationale. When standalone, link this document from the root README or a docs/ index.>
 
-## 运行时组件
+## Scope and readers
 
-完整栈来自 <部署清单路径>（<N> 个服务）：
+- <Target system, responsibility boundary, direct users or external systems>
+- <Stakeholders and their concerns>
+- <Views, the concerns they address, expression conventions, or links to adopted viewpoints>
 
-| 组件 | 位置 | 形态 | 端口 | 锚点 |
+## Runtime elements
+
+Identify runtime elements from applicable deployment manifests or service entries.
+
+| Element | Location | Responsibility | Port or entry | Evidence |
 | --- | --- | --- | --- | --- |
-| <组件> | <路径> | <一句话：它是什么> | <端口> | <compose / pyproject / Dockerfile> |
+| <Element> | <path> | <responsibility> | <port or entry, with environment> | <config key or service entry in deployment manifest> |
 
-非服务类运行件（路由表、CLI、离线工具）单独一段说明，不进表。
+Register non-service elements such as CLIs and offline jobs by their effect on system behavior. Static configuration can link to maintaining documentation.
 
-## 调用与数据流
+## Calls and data flow
 
-- <边缘：入口 / 网关>（<锚点>）
-- <前端 → 后端：经过什么>（<锚点>）
-- <装配点：谁进程内 / 进程间调用谁>（<锚点>）
-- <认证>（<锚点>）
-- <数据>（<锚点>）
-- <产物 / 事实源>（<锚点>）
+- <Caller → callee, state the purpose, synchronous or asynchronous, entry and evidence>
+- <Producer → event or channel → consumer, state publish, subscribe, and routing basis>
+- <Reader/writer → storage, state data ownership, read/write direction, and evidence>
 
-每条以「动词 + 对象」起，锚点括在句尾；读不出来的事实不写。
+## Declared dependencies
 
-## 依赖边
+<A → B means A depends on B. Cite package manifests and dependency types; link applicable dependency-direction constraints separately.>
 
-方向规则归 <dependency-boundaries 链接>。以下是 <包清单字段> 声明的实际边：
+## Deployment forms
 
-- <装配中心：服务A → N 个包>
-- <服务B → …>
-- <能力包：X → {…}>
-- <共享层：Y → {…}>
-
-## 部署形态
-
-| 形态 | 内容 | 锚点 |
+| Environment or form | Content | Evidence |
 | --- | --- | --- |
-| <完整栈 / 发布子集 / 变体 / 本地开发 / CD> | <一句话> | <路径> |
+| <Full stack / release subset / variant / local development / CI> | <One sentence> | <Path> |
 
-## 同位主题（与总览同级，只持链接不代写）
+## Related topics
 
-| 主题 | 文档 | 一句话 |
+| Topic | Document | One sentence |
 | --- | --- | --- |
-| 术语表 | `glossary.md` | 同一概念只一种叫法（建议必建） |
-| 质量属性 / NFR | `quality-attributes.md` | SLO、容量、延迟、安全等级 |
-| 外部系统 | `external-systems.md` | 用户、第三方服务、SaaS、数据源 |
-| 横切关注点 | `cross-cutting.md` | 安全、可观测性、韧性、隐私 |
+| Glossary | `glossary.md` | Core concepts and their canonical names |
+| Quality requirements | `quality-attributes.md` | Quality characteristics of interest, scenarios, measures, and target thresholds |
+| Constraints | `constraints.md` | Compliance, technology stack, deployment environment |
+| External systems | `external-systems.md` | Users, third-party services, SaaS, data sources |
+| Cross-cutting concerns | `cross-cutting.md` | Security, observability, resilience, privacy |
+| Dependency boundaries | `dependency-boundaries.md` | Allowed or forbidden dependency directions |
+| Test strategy | `test-strategy.md` | Test levels, ownership, and gates |
 
-Atlas 不收这些内容，只登记入口；未建的行即缺口。
-
-## 漂移核对
-
-1. 组件行：<部署清单> 服务清单与本表对齐。
-2. 端口：<服务描述字段> 与端口变量。
-3. 依赖边：重解析 <包清单字段>。
-4. 无法印证的行：修本文或记缺口；过期事实不静默保留。
-
-owner: <归属> ｜ last-verified: <日期 + HEAD> ｜ status: <active / draft / deprecated>
+<Keep only applicable topics; link actual maintaining locations or embed sections. List necessary topics that still lack a basis as gaps.>
 ```
 
-## L2 模板 · 包 README
+## L2 template · Package boundaries and navigation
 
 ```markdown
-# <包名>
+# <Package name>
 
-<一句话定位：它是什么、给谁用。>
+<Describe the package's purpose, main users, and public entries.>
 
-## 核心边界
+## Core boundaries
 
-- <对外提供什么>
-- <不做什么，归谁>
+- <What it provides externally>
+- <What it does not do, and who owns that>
 
-## 导航表
+## Navigation table
 
-| 阅读目的 | 文档 | 一句话 |
+| Reading goal | Document | One sentence |
 | --- | --- | --- |
-| <想做什么> | <链接> | <那一句话> |
+| <What you want to do> | <Link> | <That sentence> |
 
-导航表登记本包全部 L3/L4 文档：新增即登记，删除即摘除；层间引用 = 链接 + 一句话。
-
-owner: <归属> ｜ last-verified: <日期 + HEAD> ｜ status: <active / draft / deprecated>
+<Link separately maintained L3/L4 and cross-package descriptions, and update them as content is added, removed, or renamed. Single-page content can use heading navigation directly.>
 ```
 
-## L3 模板 · 模块架构
+## L3 template · Module architecture
 
 ```markdown
-# <包名> 模块架构
+# <Package name> module architecture
 
-内部子结构与扩展点。系统级事实归 L1，不在此重复。
+<Describe module boundaries and link applicable system views and decision rationale.>
 
-## 子模块
+## Submodules
 
-| 子模块 | 职责 | 入口 |
+| Submodule | Responsibility | Entry |
 | --- | --- | --- |
-| <目录> | <一句话> | <文件路径> |
+| <Directory> | <One sentence> | <File path> |
 
-## 内部依赖
+## Internal dependencies
 
-<目录间方向：一段文字或 Mermaid 图；须与包清单声明一致>
+<Record internal dependency direction and cite imports, interfaces, or wiring entries. Add transaction boundaries, message handling, failure paths, and retry ownership as needed. Cross-check cross-package dependencies against package manifests.>
 
-## 扩展点
+## Extension points
 
-- <扩展点：改哪里、遵守什么约束>
-
-owner: <归属> ｜ last-verified: <日期 + HEAD> ｜ status: <active / draft / deprecated>
+- <Extension point, entry link, mandatory constraints, and source>
 ```
 
-## L4 模板 · 能力合同
+## L4 template · Interface contracts
 
 ```markdown
-# <能力名>
+# <Interface name>
 
-<一句话：这个能力做什么。>
+<Describe callers, purpose, applicable version, and environment.>
 
-## 接口
+## Agreement in force and basis
 
-<调用方式：端点 / CLI / 函数签名；参数与返回的核心语义。生成型 schema（OpenAPI / typedoc）用链接，不复制>
+<Link requirements, interface definitions, or decisions the project recognizes; state status and applicable version. State call style, input preconditions, output, error semantics, side effects, and compatibility constraints. Mark pending when no basis is in force.>
 
-## 边界
+## Implementation and boundaries
 
-- <管什么>
-- <不管什么，归谁>
+- <Cite entry and implementation symbols; describe current observable behavior, responsibility boundaries, and downstream dependencies.>
+- <If they differ, list both sides of the conflict, impact, and confirmation path. List proposed changes separately.>
 
-## 验证与当前验收
+## Acceptance and verification
 
-- 验证命令：<命令>
-- 当前状态：<通过 / 失败 / 未验证>
+| Requirement source and acceptance criteria | Verification method | Target version result | Verification evidence |
+| --- | --- | --- | --- |
+| <Requirement in force or criteria marked proposed, including observable pass conditions> | <Command, case, or check> | <Passed / Failed / Unverified> | <Run date, tested version, environment, and record; state why when missing> |
 
-owner: <归属> ｜ last-verified: <日期 + HEAD> ｜ status: <active / draft / deprecated>
+<Keep verification results for historical versions. When only cases exist, note that execution records are missing.>
 ```
 
 ---
 
-## 示例 · acme-orders（填好的样子）
+## Single-page example · Single-package library
 
-同一个虚构小仓（pnpm monorepo：`apps/web`、`apps/api`、`packages/*`，compose 三服务）贯通四层。
+A fictional `@acme/text` exposes only one public function. Combine scope, boundaries, current interface, and verification information in the root `README.md`. Omit L3 because no internal collaboration needs explanation.
 
-### L1 示例 · `Docs/architecture/system-overview.md`
+```markdown
+# @acme/text
+
+Lets application developers trim leading and trailing whitespace from strings in-process. Package exports are in [package.json](package.json) and [src/index.ts](src/index.ts).
+
+## strip(value)
+
+The [current implementation](src/strip.ts) accepts a string and returns `value.trim()`. No confirmed interface specification exists yet. The whitespace character set and compatibility commitment await confirmation by the maintainer.
+
+[Existing tests](tests/strip.test.ts) check `strip("  a ") === "a"`. Run `npm test` to verify. The current commit has no execution record, so the result is unverified.
+
+owner: to confirm ｜ last-verified: exports and source code, 2026-12-13, 9ac31e2 ｜ status: draft
+```
+
+## Multi-file example · acme-orders
+
+One fictional pnpm monorepo demonstrates all four scopes. Directories, evidence paths, and commit IDs illustrate the style. The repository README links to the L1 overview.
+
+### L1 example · `docs/architecture/system-overview.md`
 
 ```markdown
 # acme-orders System Overview
 
-L1 系统总览：只回答「现在是什么样」。目录边界归 repo-structure.md；「为什么」归 adr/。每行带锚点。
+## Scope and readers
 
-## 运行时组件
+acme-orders provides order creation and queries. The system includes a web application, an order API, and PostgreSQL storage. [Architecture decision records](../adr/README.md) explain decisions that shape the current structure.
 
-完整栈来自 docker/compose.yml（3 个服务）：
+| Stakeholder | Concern | View and expression convention |
+| --- | --- | --- |
+| Application developer | Request handling paths, dependencies between services and packages | Runtime calls and declared dependencies use directed relations; arrows point from caller or dependent to target |
+| Operator | Which processes, ports, and start methods exist in local development | The deployment table lists start entries and configuration evidence per environment |
 
-| 组件 | 位置 | 形态 | 端口 | 锚点 |
+## Runtime elements
+
+The local environment is declared by `docker/compose.yml`.
+
+| Element | Location | Responsibility | Port or entry | Evidence |
 | --- | --- | --- | --- | --- |
-| web | apps/web | Next.js 订阅端 | 3000 | docker/compose.yml `web` |
-| api | apps/api | Fastify 订单 API | 8080 | docker/compose.yml `api` 端口映射 |
-| postgres | docker/ | 数据层 | 5432 | docker/compose.yml `postgres` |
+| web | `apps/web` | Order operation UI | Host 3000 | `services.web.ports` in `docker/compose.yml` |
+| api | [apps/api](../../apps/api/README.md) | Order HTTP API | Host 8080 | `services.api.ports` in `docker/compose.yml` |
+| postgres | `docker/` | Order data store | Internal 5432 | `services.postgres.expose` in `docker/compose.yml` |
 
-packages/routing 不是运行时服务：纯数据路由表，由 web 消费（packages/routing/README.md 铁律）。
+## Calls and data flow
 
-## 调用与数据流
+- The web application requests the order API through `@acme/api-client`. The call entry is `apps/web/src/orders/client.ts`.
+- The API order repository reads and writes PostgreSQL. The repository entry is `apps/api/src/repos/order.ts`; database connection configuration is in `docker/compose.yml`.
 
-- 前端 → api：经生成的客户端 @acme/api-client（apps/web/package.json workspace 依赖）。
-- 数据：api 经连接池 → postgres（DATABASE_URL，docker/compose.yml env）。
+## Declared dependencies
 
-## 依赖边
+Package `package.json` files declare these dependencies through `workspace:*`.
 
-以下是 package.json `workspace:*` 声明的实际边：
-
-- api → {db, api-client}
+- api → {db}
 - web → {api-client, routing}
-- db → {types}；api-client → {types}
+- db → {types}
+- api-client → {types}
 
-## 部署形态
+## Deployment forms
 
-| 形态 | 内容 | 锚点 |
+| Form | Content | Evidence |
 | --- | --- | --- |
-| 完整栈 | 3 服务 | docker/compose.yml |
-| 本地开发 | 根 `dev` 脚本 | package.json |
+| Full stack | 3 services | docker/compose.yml |
+| Local development | Root `dev` script | package.json |
 
-## 漂移核对
+## Related topics
 
-1. 组件行：compose 服务清单与本表对齐。
-2. 端口：各 app description 与 compose 端口变量。
-3. 依赖边：重解析 `workspace:*`。
-4. 无法印证的行：修本文或记缺口。
-
-## 同位主题
-
-| 主题 | 文档 | 一句话 |
+| Topic | Document | One sentence |
 | --- | --- | --- |
-| 术语表 | Docs/glossary.md | 订单域术语唯一叫法 |
-| 质量属性 | quality-attributes.md | 缺口：未建 |
+| Glossary | [Order glossary](../glossary.md) | Order states and domain terms |
+| Interface requirements | [Order API v1](../requirements/orders-v1.md) | Order creation and retry guarantees |
+| Consistency constraints | [ADR-009](../adr/009-order-transaction.md) | Transaction boundary for orders and idempotency keys |
 
 owner: core-team ｜ last-verified: 2026-12-13, HEAD a1b2c3d ｜ status: active
 ```
 
-### L2 示例 · `apps/api/README.md`
+### L2 example · `apps/api/README.md`
 
 ```markdown
 # @acme/api
 
-订单域的 HTTP API：受理下单、查询与状态流转。
+Provides HTTP endpoints for order creation, queries, and state transitions to the web application; see the [system overview](../../docs/architecture/system-overview.md).
 
-## 核心边界
+## Core boundaries
 
-- 提供订单域全部 HTTP 端点与业务规则。
-- 不持有 schema 与迁移（归 @acme/db）；不做前端路由（归 web）。
+- Provides all order-domain HTTP endpoints and business rules.
+- Database schema and migrations are maintained by [@acme/db](../../packages/db/README.md).
 
-## 导航表
+## Navigation table
 
-| 阅读目的 | 文档 | 一句话 |
+| Reading goal | Document | One sentence |
 | --- | --- | --- |
-| 模块内部结构 | docs/architecture.md | 三个子模块：路由、领域、仓储适配 |
-| 下单接口合同 | docs/api/create-order.md | 事务边界与幂等键 |
-| 数据访问边界 | ../db/README.md | schema 唯一归属 @acme/db |
+| Module internals | [Module architecture](docs/architecture.md) | Routes, domain, and repository adapters |
+| Order creation behavior | [Create-order interface contract](docs/api/create-order.md) | Transaction boundary and idempotency key |
+| Data access boundary | [@acme/db](../../packages/db/README.md) | Database schema and migrations |
 
 owner: core-team ｜ last-verified: 2026-12-13, HEAD a1b2c3d ｜ status: active
 ```
 
-### L3 示例 · `apps/api/docs/architecture.md`
+### L3 example · `apps/api/docs/architecture.md`
 
 ```markdown
-# @acme/api 模块架构
+# @acme/api module architecture
 
-## 子模块
+The [system overview](../../../docs/architecture/system-overview.md) describes how web, API, and PostgreSQL interact.
 
-| 子模块 | 职责 | 入口 |
+## Submodules
+
+| Submodule | Responsibility | Entry |
 | --- | --- | --- |
-| src/routes/ | 端点定义与参数校验 | src/routes/index.ts |
-| src/domain/ | 订单状态机与业务规则 | src/domain/order.ts |
-| src/repos/ | 领域对象与 db 包的映射 | src/repos/order.ts |
+| src/routes/ | Endpoint definitions and parameter validation | src/routes/index.ts |
+| src/domain/ | Order state machine and business rules | src/domain/order.ts |
+| src/repos/ | Mapping between domain objects and the db package | src/repos/order.ts |
 
-## 内部依赖
+## Internal dependencies
 
-routes → domain → repos → @acme/db；routes 不直接 import repos 之外的 db 导出。
+`routes → domain → repos → @acme/db`. Dependency direction follows the imports at these entries and the [package manifest](../package.json). [The order repository](../src/repos/order.ts)'s `createOnce` writes orders and idempotency keys in one transaction; see the accepted [ADR-009](../../../docs/adr/009-order-transaction.md).
 
-## 扩展点
+## Extension points
 
-- 新端点：加 src/routes/<resource>.ts 并在 index 注册；参数校验走 zod schema。
-- 状态流转新增：改 src/domain/order.ts 状态表；不绕过状态机直接 UPDATE。
+- New endpoints register through the [route registration entry](../src/routes/index.ts) and attach parameter validation.
+- When adding a state transition, update the [order state table](../src/domain/order.ts) and corresponding use cases.
 
 owner: core-team ｜ last-verified: 2026-12-13, HEAD a1b2c3d ｜ status: active
 ```
 
-### L4 示例 · `apps/api/docs/api/create-order.md`
+### L4 example · `apps/api/docs/api/create-order.md`
 
 ```markdown
 # create-order
 
-受理一次下单并返回订单号。
+The web application creates orders through order API v1.
 
-## 接口
+## Agreement in force and basis
 
-POST /orders；body 见 apps/api/src/routes/orders.schema.ts（zod，OpenAPI 的唯一来源）。幂等键：Idempotency-Key 头。
+REQ-17 in the approved [Order API v1](../../../../docs/requirements/orders-v1.md) applies to the current version. `POST /orders` requires an `Idempotency-Key` and a request body matching the [request schema](../../src/routes/orders.schema.ts). Success returns `201` and an order number. When the same customer retries with the same key and an identical body, the API returns the original order number without creating another order. Reusing the key with a different body returns `409`.
 
-## 边界
+## Implementation and boundaries
 
-- 管参数校验、状态机初值、事务提交。
-- 不管支付扣款（归 worker 的 payment 能力）；不管库存补偿（归 domain/compensation）。
+The [order route](../../src/routes/orders.ts) validates input and maps body conflicts to `409`. The write path and transaction constraints are in the [module architecture](../architecture.md#internal-dependencies). Only source code was checked; concurrent request behavior is not yet verified.
 
-## 验证与当前验收
+## Acceptance and verification
 
-- 验证命令：pnpm --filter @acme/api test -- create-order
-- 当前状态：通过
+Run `pnpm --filter @acme/api test -- create-order` and distinguish coverage by case.
+
+| Requirement source and acceptance criteria | Verification method | Target version result | Verification evidence |
+| --- | --- | --- | --- |
+| REQ-17 / AC-01: same customer, same key, identical body submitted sequentially twice returns `201` and the same order number, with one new order | Sequential retry case | Passed | 2026-12-13, `a1b2c3d`, integration environment, [CI 417](../../../../ci/417/create-order.log) |
+| REQ-17 / AC-02: same customer, same key, identical body submitted concurrently twice returns the same order number, with one new order | Concurrent retry case | Unverified | Only an old [historical record](../../../../ci/382/create-order.log) from `982be31` |
+| REQ-17 / AC-03: same customer reuses the key with a different body; the second request returns `409` and creates no order | Body-conflict case | Unverified | No execution record for the current version |
 
 owner: core-team ｜ last-verified: 2026-12-13, HEAD a1b2c3d ｜ status: active
 ```
