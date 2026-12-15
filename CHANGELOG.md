@@ -50,4 +50,4 @@
 - ADR 接口：位置、编号不可变、supersede、索引与引用规则写入 SKILL.md。
 - 模板：顶部目录；锚点规则按层化（L1/L3 结构事实带锚点，L2/L4 用链接 / 命令 / 测试名）；L1–L4 统一 `owner / last-verified / status` 行；示例 api 锚点改为可印证来源（compose 端口映射）。
 - 完成判据扩展：L3 扩展点指向代码入口、L4 验收齐全。
-- `e0cf6c4` 中已采用根包与单一技能目录，`cordis.patch.yml` 已纳入 `files`。`scripts/check-pack.mjs` 已检查包内容和基础注册行为。
+- `c3acc04` 中已采用根包与单一技能目录，`cordis.patch.yml` 已纳入 `files`。`scripts/check-pack.mjs` 已检查包内容和基础注册行为。
