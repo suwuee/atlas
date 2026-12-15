@@ -52,8 +52,8 @@ DSH 适配器依赖 Node 内置模块和宿主的 `skills` 服务。开发校验
 
 | 面向 | 说明与安装 |
 | --- | --- |
-| Claude 插件市场 | 仓库在 GitHub 可用后，依次执行 `/plugin marketplace add suwuee/Atlas` 和 `/plugin install atlas@suwuee`。 |
-| DSH | 本地安装时，在 Plugins > Add plugin 选择**仓库根目录**，或将其绝对路径传给 `plugin_manager install_bundle`。安装已推送的 Git 提交时使用 `git+https://github.com/suwuee/Atlas.git#<commit>`。首个市场条目发布后，可在 Discover 配置[市场索引地址](https://raw.githubusercontent.com/suwuee/Atlas/main/marketplace/index.json)。 |
+| Claude 插件市场 | 仓库在 GitHub 可用后，依次执行 `/plugin marketplace add suwuee/atlas` 和 `/plugin install atlas@suwuee`。 |
+| DSH | 本地安装时，在 Plugins > Add plugin 选择**仓库根目录**，或将其绝对路径传给 `plugin_manager install_bundle`。安装已推送的 Git 提交时使用 `git+https://github.com/suwuee/atlas.git#<commit>`。首个市场条目发布后，可在 Discover 配置[市场索引地址](https://raw.githubusercontent.com/suwuee/atlas/main/marketplace/index.json)。 |
 | OpenAI Codex | 将完整的 `skills/atlas/` 目录复制到项目的 `.agents/skills/atlas/` 或用户的 `~/.agents/skills/atlas/`。 |
 | 手动引入 | 将 `skills/atlas/` 复制到项目技能目录（`.agents/skills/` 或 `.claude/skills/`），记录提交号和技能目录哈希。 |
 
