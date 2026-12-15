@@ -52,8 +52,8 @@ Keep `name`, `description`, and optional `whenToUse` as nonempty, single-line YA
 
 | Target | Install |
 | --- | --- |
-| Claude plugin marketplace | Once the repository is available on GitHub, run `/plugin marketplace add suwuee/Atlas`, then `/plugin install atlas@suwuee`. |
-| DSH | For local use, select the **repository root** in Plugins > Add plugin or pass its absolute path to `plugin_manager install_bundle`. For a published Git commit, use `git+https://github.com/suwuee/Atlas.git#<commit>`. Add the [raw index URL](https://raw.githubusercontent.com/suwuee/Atlas/main/marketplace/index.json) in Discover once the first marketplace entry is published. |
+| Claude plugin marketplace | Once the repository is available on GitHub, run `/plugin marketplace add suwuee/atlas`, then `/plugin install atlas@suwuee`. |
+| DSH | For local use, select the **repository root** in Plugins > Add plugin or pass its absolute path to `plugin_manager install_bundle`. For a published Git commit, use `git+https://github.com/suwuee/atlas.git#<commit>`. Add the [raw index URL](https://raw.githubusercontent.com/suwuee/atlas/main/marketplace/index.json) in Discover once the first marketplace entry is published. |
 | OpenAI Codex | Copy the entire `skills/atlas/` directory to the project's `.agents/skills/atlas/` or the user's `~/.agents/skills/atlas/`. |
 | Manual vendoring | Copy `skills/atlas/` into the project's skill directory (`.agents/skills/` or `.claude/skills/`). Record the commit and a hash of the skill directory. |
 
