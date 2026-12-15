@@ -51,10 +51,21 @@ test('marketplace generation and package checks use the indexed remote release',
   }
   const pluginPath = '.claude-plugin/plugin.json'
   const claudePlugin = JSON.parse(readFileSync(join(root, pluginPath), 'utf8'))
+  const codexPluginPath = '.codex-plugin/plugin.json'
+  const codexPlugin = JSON.parse(readFileSync(join(root, codexPluginPath), 'utf8'))
+  const codexMarketplacePath = '.agents/plugins/marketplace.json'
+  const codexMarketplace = JSON.parse(readFileSync(join(root, codexMarketplacePath), 'utf8'))
   const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'))
   function writeManifests() {
     writeJson('package.json', manifest)
     writeJson(pluginPath, { ...claudePlugin, version: manifest.version })
+    writeJson(codexPluginPath, { ...codexPlugin, version: manifest.version })
+    writeJson(codexMarketplacePath, {
+      ...codexMarketplace,
+      plugins: codexMarketplace.plugins.map((entry) => entry.name === codexPlugin.name
+        ? { ...entry, source: { ...entry.source, url: manifest.repository.url } }
+        : entry),
+    })
     lock.version = manifest.version
     lock.packages[''].version = manifest.version
     writeJson('package-lock.json', lock)

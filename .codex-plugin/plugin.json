@@ -1,0 +1,27 @@
+{
+  "name": "atlas",
+  "version": "0.1.0",
+  "description": "Build architecture documentation, sync affected views as code evolves, and check for drift. 建立架构文档，随代码变更同步相关视图，核对文档、契约与实现的偏差。",
+  "author": {
+    "name": "suwuee",
+    "url": "https://github.com/suwuee"
+  },
+  "homepage": "https://github.com/suwuee/atlas",
+  "repository": "https://github.com/suwuee/atlas",
+  "license": "MIT",
+  "keywords": [
+    "atlas",
+    "architecture",
+    "documentation",
+    "layered",
+    "skills"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Atlas",
+    "shortDescription": "Architecture docs sync / 架构同步",
+    "longDescription": "Establish software architecture documentation and keep it in sync as code evolves. Use Atlas to document an existing codebase, organize scattered architecture notes, update affected views and interface descriptions from a diff or working tree, or check for drift between documentation, contracts, code, and tests. Also supports architecture reviews of systems and proposed changes.",
+    "developerName": "suwuee",
+    "category": "Productivity"
+  }
+}

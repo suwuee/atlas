@@ -97,6 +97,10 @@ try {
   const readmes = ['README.md', 'README.zh.md']
   const required = [
     'cordis.patch.yml',
+    '.claude-plugin/plugin.json',
+    '.claude-plugin/marketplace.json',
+    '.codex-plugin/plugin.json',
+    '.agents/plugins/marketplace.json',
     'dsh/locale/en.json',
     'dsh/locale/zh.json',
     'dsh/icon.svg',
@@ -154,6 +158,31 @@ try {
   assert.ok(marketEntry, 'marketplace entry missing for plugin')
   assert.equal(marketEntry.source, './', 'marketplace source must be ./')
   assert.equal(marketEntry.description, plugin.description, 'Claude plugin and marketplace descriptions differ')
+
+  const codexPlugin = JSON.parse(
+    readFileSync(join(pkgRoot, '.codex-plugin', 'plugin.json'), 'utf8'),
+  )
+  assert.equal(manifest.version, codexPlugin.version, 'Codex plugin version must match package.json')
+  assert.equal(codexPlugin.name, plugin.name, 'Codex plugin name must match Claude plugin name')
+  assert.equal(codexPlugin.description, plugin.description, 'Codex and Claude plugin descriptions differ')
+  assert.equal(codexPlugin.skills, './skills/', 'Codex plugin must expose the packaged skills directory')
+  assert.ok(codexPlugin.interface?.displayName?.trim(), 'Codex plugin displayName is missing')
+  assert.ok(codexPlugin.interface?.shortDescription?.trim(), 'Codex plugin shortDescription is missing')
+  assert.ok(
+    [...codexPlugin.interface.shortDescription].length <= 30,
+    'Codex plugin shortDescription must be at most 30 characters',
+  )
+  const codexMarketplace = JSON.parse(
+    readFileSync(join(pkgRoot, '.agents', 'plugins', 'marketplace.json'), 'utf8'),
+  )
+  assert.equal(codexMarketplace.name, marketplace.name, 'Codex marketplace name must match Claude marketplace name')
+  const codexEntry = codexMarketplace.plugins?.find((item) => item.name === codexPlugin.name)
+  assert.ok(codexEntry, 'Codex marketplace entry missing for plugin')
+  assert.equal(codexEntry.source?.source, 'url', 'Codex marketplace source must point at the repository root')
+  assert.equal(codexEntry.source?.url, manifest.repository?.url, 'Codex marketplace source must match package repository')
+  assert.equal(codexEntry.policy?.installation, 'AVAILABLE', 'Codex plugin must be installable')
+  assert.equal(codexEntry.policy?.authentication, 'ON_INSTALL', 'Codex plugin authentication policy changed')
+  assert.equal(codexEntry.category, 'Productivity', 'Codex plugin category changed')
 
   const { def } = await checkRegistration(pkgRoot, manifest)
   assert.equal(instructionDigest(join(pkgRoot, skillPath)), instructionDigest(join(sourceRoot, skillPath)),

@@ -16,7 +16,8 @@ export function createPackageFixture(t) {
   const source = fileURLToPath(new URL('..', import.meta.url))
   const lock = JSON.parse(readFileSync(join(source, 'package-lock.json'), 'utf8'))
   for (const file of [
-    '.claude-plugin', '.gitignore', 'dsh', 'skills', 'cordis.patch.yml', 'LICENSE', 'README.md', 'README.zh.md',
+    '.agents', '.claude-plugin', '.codex-plugin', '.gitignore',
+    'dsh', 'skills', 'cordis.patch.yml', 'LICENSE', 'README.md', 'README.zh.md',
     'evals', 'marketplace', 'package.json', 'package-lock.json', 'scripts',
     ...Object.keys(lock.packages).filter((path) => /^node_modules\/(@[^/]+\/)?[^/]+$/.test(path)),
   ]) {

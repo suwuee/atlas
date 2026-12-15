@@ -43,7 +43,7 @@ DSH 适配器依赖 Node 内置模块和宿主的 `skills` 服务。开发校验
 | --- | --- | --- |
 | 技能 | `atlas` 按请求建立或更新文档，保留无关内容与生效要求。漂移核对和评审默认只读。 | 对照[技能规则](skills/atlas/SKILL.md)比较同步前后的文件，核实受影响的描述、导航和重复执行时文件是否保持不变。 |
 | DSH 注册 | `inject` 包含 `skills`。每次 `apply(ctx)` 调用一次 `ctx.skills.register`，并返回其注销函数。注册内容包括 `name`、`description`、可选的 `whenToUse`、`source: 'bundled'`、Markdown 正文，以及指向包内技能目录的 `resourceBase`。 | `scripts/skill-contract.mjs` 的 `checkRegistration` 加载包的公开入口，通过模拟注册服务核对结果。 |
-| 交付包 | `main` 和 `exports["."]` 指向同一适配器。`files` 包含根目录补丁、适配器、语言资源、图标、技能、双语 README 和许可证。npm 清单、锁文件与 Claude 插件的版本一致。 | `scripts/check-pack.mjs` 检查解包后的文件，并与源码中的元数据核对。 |
+| 交付包 | `main` 和 `exports["."]` 指向同一适配器。`files` 包含根目录补丁、适配器、语言资源、图标、技能、各宿主插件清单、双语 README 和许可证。npm 清单、锁文件、Claude 插件与 Codex 插件的版本一致。 | `scripts/check-pack.mjs` 检查解包后的文件，并与源码中的元数据核对。 |
 | DSH 市场 | 格式版本为 `1`。每个版本只对应一个来自包仓库 HTTPS 地址的非零、40 位或 64 位小写十六进制 Git SHA（SHA-1 或 SHA-256）。最新版本条目记录版本号、DSH 兼容范围、以 Unix 秒计的提交时间和双语元数据。 | `scripts/update-marketplace.mjs` 拒绝将已登记版本改指其他 SHA。`scripts/check-pack.mjs --release` 验证索引指向的提交及其打包结果。 |
 
 `name`、`description` 和可选的 `whenToUse` 使用非空单行 YAML 字符串，可用纯文本或成对引号，避免转义序列。行尾注释前留空白。正文中需要保留空格紧跟 `#` 的内容时，请给整个字段值加引号。冒烟检查与打包校验均将注册值与标准 YAML 解析结果比对，并要求描述长度为 41–1024 个字符。
@@ -54,7 +54,7 @@ DSH 适配器依赖 Node 内置模块和宿主的 `skills` 服务。开发校验
 | --- | --- |
 | Claude 插件市场 | 仓库在 GitHub 可用后，依次执行 `/plugin marketplace add suwuee/atlas` 和 `/plugin install atlas@suwuee`。 |
 | DSH | 本地安装时，在 Plugins > Add plugin 选择**仓库根目录**，或将其绝对路径传给 `plugin_manager install_bundle`。安装已推送的 Git 提交时使用 `git+https://github.com/suwuee/atlas.git#<commit>`。首个市场条目发布后，可在 Discover 配置[市场索引地址](https://raw.githubusercontent.com/suwuee/atlas/main/marketplace/index.json)。 |
-| OpenAI Codex | 将完整的 `skills/atlas/` 目录复制到项目的 `.agents/skills/atlas/` 或用户的 `~/.agents/skills/atlas/`。 |
+| OpenAI Codex | 先执行 `codex plugin marketplace add suwuee/atlas` 添加仓库市场，再执行 `codex plugin add atlas@suwuee` 安装。若只引入技能，将完整 `skills/atlas/` 目录复制到项目的 `.agents/skills/atlas/` 或用户的 `~/.agents/skills/atlas/`。 |
 | 手动引入 | 将 `skills/atlas/` 复制到项目技能目录（`.agents/skills/` 或 `.claude/skills/`），记录提交号和技能目录哈希。 |
 
 ### 刷新本地 DSH 注册内容
@@ -89,7 +89,7 @@ node scripts/check-pack.mjs
 
 Atlas 在集中体验期间和首次发布时固定使用 `0.1.0`。首发前的改动统一记入 `CHANGELOG.md` 的“未发布”章节，首发后再按发布计划递增版本号。
 
-发布前核对 `package.json`、`package-lock.json` 和 `.claude-plugin/plugin.json` 中的版本是否一致。源码提交需包含所有必要文件，首次发布时一并提交 `plugins` 为空数组的 `marketplace/index.json`。从干净检出的候选提交完成校验后，将源码推送到 `main`，再将完整的提交 SHA 传给索引生成器。
+发布前核对 `package.json`、`package-lock.json`、`.claude-plugin/plugin.json` 和 `.codex-plugin/plugin.json` 中的版本是否一致。源码提交需包含所有必要文件，首次发布时一并提交 `plugins` 为空数组的 `marketplace/index.json`。从干净检出的候选提交完成校验后，将源码推送到 `main`，再将完整的提交 SHA 传给索引生成器。
 
 ```
 node scripts/update-marketplace.mjs <40位或64位十六进制发布提交SHA>

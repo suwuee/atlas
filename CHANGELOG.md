@@ -23,6 +23,7 @@
 
 ### 交付与验证
 
+- 新增 Codex 插件清单与仓库市场清单，支持通过 `codex plugin marketplace add suwuee/atlas` 添加市场后用 `codex plugin add atlas@suwuee` 安装；npm 包同时携带 Claude 与 Codex 插件元数据。
 - 统一 README、Claude 插件清单与包清单中的仓库地址为 `https://github.com/suwuee/atlas`。
 - 按指令快照 `abcf43ba2a73` 重新执行 2026-12-15 评测：单包 A–D、跨包 W/R 与只读评审 01–06 通过结构检查和 18 条判据；记录同时保存指令摘要与检查器摘要。另在本地 DSH 配置中重新启用 `@suwuee/atlas`，确认当前会话加载了新描述和正文；宿主加载检查与使用技能副本的评测分别记录。
 - 同步评测记录新增阶段 `snapshots` 和 `evals/sync-record.mjs verify` 校验，重新计算阶段摘要、变更与文件数量并核对指令和检查器摘要；篡改任一记录字段会使校验失败。
