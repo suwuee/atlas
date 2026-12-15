@@ -1,11 +1,65 @@
 {
   "format": 1,
-  "title": { "en": "suwuee skills", "zh": "suwuee 技能索引" },
-  "description": { "en": "Installable DSH skill bundles by suwuee.", "zh": "suwuee 的可安装 DSH 技能包。" },
+  "title": {
+    "en": "suwuee skills",
+    "zh": "suwuee 技能索引"
+  },
+  "description": {
+    "en": "Installable DSH skill bundles by suwuee.",
+    "zh": "suwuee 的可安装 DSH 技能包。"
+  },
   "metadata": {
     "categories": {
-      "engineering": { "title": { "en": "Engineering", "zh": "工程" } }
+      "engineering": {
+        "title": {
+          "en": "Engineering",
+          "zh": "工程"
+        }
+      }
     }
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "@suwuee/atlas",
+      "title": {
+        "en": "Atlas — Software Architecture Documentation and Synchronization",
+        "zh": "Atlas — 软件架构文档与持续同步"
+      },
+      "description": {
+        "en": "Document a codebase, connect existing architecture views, and keep them in sync with changes to code and contracts. Check for drift and review the impact on callers.",
+        "zh": "建立或整合软件架构文档，随代码和契约变更增量更新相关视图，核对文档漂移，评估对调用方的影响。"
+      },
+      "icon": "../dsh/icon.svg",
+      "author": "suwuee",
+      "homepage": "https://github.com/suwuee/atlas",
+      "repository": {
+        "url": "https://github.com/suwuee/atlas"
+      },
+      "metadata": {
+        "category": "engineering",
+        "keywords": [
+          "atlas",
+          "architecture",
+          "documentation",
+          "layered",
+          "skills",
+          "dsh"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797322778,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/suwuee/atlas",
+            "commit": "3edfa5b23f1cc8a80649189ddbbabf6063c9db31dd4eaa2f2068d6b1622886f2"
+          },
+          "engines": {
+            "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+          }
+        }
+      ]
+    }
+  ]
 }
