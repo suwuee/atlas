@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
 const indexFile = 'marketplace/index.json'
+export const gitShaPattern = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
+export const zeroShaPattern = /^(?:0{40}|0{64})$/
 
 // Reject ambiguous entries before either selecting or updating a release.
 export function readMarketplace(root, packageName) {
@@ -76,7 +78,7 @@ function versionsAt(git, revision, name) {
 function sourceRecord(git, tip, name, item) {
   const { version, source } = item
   const commit = source?.commit
-  if (!/^[0-9a-f]{40}$/.test(commit)) return
+  if (!gitShaPattern.test(commit)) return
   // Use the graph at the point of registration, even if main has advanced.
   const log = git(['rev-list', '--timestamp', tip])
   const line = log.split('\n').find((row) => row.trimEnd().endsWith(' ' + commit))
@@ -121,8 +123,8 @@ export function checkLocalHistory(root, name, indexed) {
   const versions = indexed?.versions ?? []
   assert.equal(git(['rev-parse', '--is-shallow-repository']), 'false', 'marketplace history needs a full checkout')
   // The first push has a zero base. Older revisions may predate the index.
-  if (base && !/^0{40}$/.test(base)) {
-    assert.match(base, /^[0-9a-f]{40}$/, 'invalid ATLAS_BASE_SHA')
+  if (base && !zeroShaPattern.test(base)) {
+    assert.match(base, gitShaPattern, 'invalid ATLAS_BASE_SHA')
     checkMappings(firstRegistrations(git, base, name), versions)
   }
   const history = firstRegistrations(git, 'HEAD', name)
@@ -142,8 +144,8 @@ export function checkLocalHistory(root, name, indexed) {
 
 /** Read metadata and optionally archive the exact commit fetched from the release repository. */
 export function readReleaseSource(root, commit, archivePath) {
-  assert.match(commit ?? '', /^[0-9a-f]{40}$/, 'release SHA must be 40 lowercase hex digits')
-  assert.ok(!/^0{40}$/.test(commit), 'release SHA must not be the 0 placeholder')
+  assert.match(commit ?? '', gitShaPattern, 'release SHA must be 40 or 64 lowercase hex digits')
+  assert.ok(!zeroShaPattern.test(commit), 'release SHA must not be the 0 placeholder')
 
   const current = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   const url = current.repository?.url
@@ -154,7 +156,8 @@ export function readReleaseSource(root, commit, archivePath) {
   const git = gitIn(repo)
 
   try {
-    git(['init', '--bare', '--quiet', '--template=', '.'])
+    const objectFormat = commit.length === 64 ? 'sha256' : 'sha1'
+    git(['init', '--bare', '--quiet', '--template=', `--object-format=${objectFormat}`, '.'])
     git(
       ['fetch', '--quiet', '--no-tags', '--', url, 'refs/heads/main:refs/atlas/marketplace'],
       'release commit must be pushed and fetchable from the package repository',
