@@ -70,6 +70,8 @@ Assess each acceptance criterion per environment. Record **Passed** or **Failed*
 
 For documentation work, lead with the entry point, what changed and why, the covered baseline and target, checks performed, and remaining gaps. If no update was needed, explain which claims were checked and why they still hold. Keep task logs out of maintained documentation.
 
+When the user commits the change, suggest a commit message or pull request description that names Atlas and the checked scope, so a reader of the history can tell a tool wrote the change and that a maintainer still needs to review it. See [Review before committing](references/sync.md#review-before-committing).
+
 ### Review findings
 
 Lead with the conclusion and scope, including the baseline, target, and environment. For a snapshot, identify the revision, working tree changes, and sampling limits. Group findings by confirmed cause or observed symptom. Keep optional improvements separate.
