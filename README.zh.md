@@ -53,7 +53,7 @@ DSH 适配器依赖 Node 内置模块和宿主的 `skills` 服务。开发校验
 | 面向 | 说明与安装 |
 | --- | --- |
 | Claude 插件市场 | 仓库在 GitHub 可用后，依次执行 `/plugin marketplace add suwuee/atlas` 和 `/plugin install atlas@suwuee`。 |
-| DSH | 本地安装时，在 Plugins > Add plugin 选择**仓库根目录**，或将其绝对路径传给 `plugin_manager install_bundle`。安装已推送的 Git 提交时使用 `git+https://github.com/suwuee/atlas.git#<commit>`。首个市场条目发布后，可在 Discover 配置[市场索引地址](https://raw.githubusercontent.com/suwuee/atlas/main/marketplace/index.json)。 |
+| DSH | 本地安装时，在 Plugins > Add plugin 选择**仓库根目录**，或将其绝对路径传给 `plugin_manager install_bundle`。安装已推送的 Git 提交时使用 `git+https://github.com/suwuee/atlas.git#<commit>`。[市场索引地址](https://raw.githubusercontent.com/suwuee/atlas/main/marketplace/index.json)虽已发布，但 DSH `0.3.0-rc.2` 无法读取仓库的 64 位 SHA-256 提交；兼容性解决前请使用本地目录或 Git 安装。 |
 | OpenAI Codex | 先执行 `codex plugin marketplace add suwuee/atlas` 添加仓库市场，再执行 `codex plugin add atlas@suwuee` 安装。若只引入技能，将完整 `skills/atlas/` 目录复制到项目的 `.agents/skills/atlas/` 或用户的 `~/.agents/skills/atlas/`。 |
 | 手动引入 | 将 `skills/atlas/` 复制到项目技能目录（`.agents/skills/` 或 `.claude/skills/`），记录提交号和技能目录哈希。 |
 
@@ -87,9 +87,9 @@ node scripts/check-pack.mjs
 
 ## 发布
 
-Atlas 在集中体验期间和首次发布时固定使用 `0.1.0`。首发前的改动统一记入 `CHANGELOG.md` 的“未发布”章节，首发后再按发布计划递增版本号。
+Atlas 在集中体验期间和每次发布时使用当前发布版本。改动统一记入 `CHANGELOG.md` 的“未发布”章节，后续发布再递增版本号。
 
-发布前核对 `package.json`、`package-lock.json`、`.claude-plugin/plugin.json` 和 `.codex-plugin/plugin.json` 中的版本是否一致。源码提交需包含所有必要文件，首次发布时一并提交 `plugins` 为空数组的 `marketplace/index.json`。从干净检出的候选提交完成校验后，将源码推送到 `main`，再将完整的提交 SHA 传给索引生成器。
+发布前核对 `package.json`、`package-lock.json`、`.claude-plugin/plugin.json` 和 `.codex-plugin/plugin.json` 中的版本是否一致。源码提交需包含所有必要文件，首次发布时一并提交 `plugins` 为空数组的 `marketplace/index.json`。从干净检出的候选提交完成校验后，将源码推送到 `main`。只有目标 DSH 版本能够读取仓库的提交格式时才更新 DSH 市场索引；当前限制见“分发与安装”的 DSH 行。再将源码的完整提交 SHA 传给索引生成器。
 
 ```
 node scripts/update-marketplace.mjs <40位或64位十六进制发布提交SHA>

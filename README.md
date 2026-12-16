@@ -53,7 +53,7 @@ Keep `name`, `description`, and optional `whenToUse` as nonempty, single-line YA
 | Target | Install |
 | --- | --- |
 | Claude plugin marketplace | Once the repository is available on GitHub, run `/plugin marketplace add suwuee/atlas`, then `/plugin install atlas@suwuee`. |
-| DSH | For local use, select the **repository root** in Plugins > Add plugin or pass its absolute path to `plugin_manager install_bundle`. For a published Git commit, use `git+https://github.com/suwuee/atlas.git#<commit>`. Add the [raw index URL](https://raw.githubusercontent.com/suwuee/atlas/main/marketplace/index.json) in Discover once the first marketplace entry is published. |
+| DSH | For local use, select the **repository root** in Plugins > Add plugin or pass its absolute path to `plugin_manager install_bundle`. For a published Git commit, use `git+https://github.com/suwuee/atlas.git#<commit>`. The [raw index URL](https://raw.githubusercontent.com/suwuee/atlas/main/marketplace/index.json) is published, but DSH `0.3.0-rc.2` rejects the repository's 64-character SHA-256 commit; use the local directory or Git installation until that compatibility is resolved. |
 | OpenAI Codex | Add the repository marketplace with `codex plugin marketplace add suwuee/atlas`, then install `atlas@suwuee` with `codex plugin add atlas@suwuee`. To vendor only the skill, copy the entire `skills/atlas/` directory to the project's `.agents/skills/atlas/` or the user's `~/.agents/skills/atlas/`. |
 | Manual vendoring | Copy `skills/atlas/` into the project's skill directory (`.agents/skills/` or `.claude/skills/`). Record the commit and a hash of the skill directory. |
 
@@ -87,9 +87,9 @@ Run `node evals/review.mjs prepare` for read-only cases. See `evals/README.md` f
 
 ## Release
 
-Keep Atlas at `0.1.0` throughout evaluation and for the first release. Record changes under the unreleased heading in `CHANGELOG.md`. Bump the version only for subsequent releases.
+Keep Atlas at the current release version throughout evaluation and for each release. Record changes under the unreleased heading in `CHANGELOG.md`. Bump the version only for subsequent releases.
 
-Before release, verify that `package.json`, `package-lock.json`, `.claude-plugin/plugin.json`, and `.codex-plugin/plugin.json` agree on the version. Include all required files in the source commit, including `marketplace/index.json` with an empty `plugins` array for the first release. Verify a clean checkout, then push the source to `main`. Pass its full SHA to the index generator.
+Before release, verify that `package.json`, `package-lock.json`, `.claude-plugin/plugin.json`, and `.codex-plugin/plugin.json` agree on the version. Include all required files in the source commit, including `marketplace/index.json` with an empty `plugins` array for the first release. Verify a clean checkout, then push the source to `main`. Only update the DSH marketplace index when the target DSH version can read the repository's commit format; see the DSH row in Distribution for the current limitation. Pass the source's full SHA to the index generator.
 
 ```
 node scripts/update-marketplace.mjs <40-or-64-hex-release-sha>

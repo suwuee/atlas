@@ -1,7 +1,7 @@
 {
   "name": "atlas",
   "description": "Build architecture documentation, sync affected views as code evolves, and check for drift. 建立架构文档，随代码变更同步相关视图，核对文档、契约与实现的偏差。",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "suwuee",
     "url": "https://github.com/suwuee"
